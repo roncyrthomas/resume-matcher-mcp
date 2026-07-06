@@ -33,3 +33,7 @@ streamlit>=1.40
 
 # Milestone 3 — LangGraph conversational matching agent
 langgraph>=0.2
+
+# Milestone 4 — MCP server + client
+mcp>=1.28,<2              # official SDK; <2 guards against 2.0 beta drift
+duckduckgo-mcp-server     # bonus: second MCP server (web search, no API key)
