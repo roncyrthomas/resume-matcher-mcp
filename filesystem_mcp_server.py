@@ -58,6 +58,8 @@ DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8765
 RESUMES_DIR = "resumes"
 MAX_BATCH_CONTENT_CHARS = 4000
+MAX_BATCH_WORKERS = 16
+MAX_WATCHES = 64
 BATCH_OPERATIONS = ("read", "metadata", "search")
 SERVER_NAME = "resume-filesystem"
 SERVER_INSTRUCTIONS = (
@@ -180,10 +182,14 @@ def _search_in_file_impl(filepath: str, keyword: str) -> Dict[str, Any]:
 
 # --- watch_directory ----------------------------------------------------------------
 
-# Poll-cursor registry: watch_id -> {directory, extension, snapshot}.
-# snapshot maps file name -> (modified iso string, size).
+# Poll-cursor registry: watch_id -> {directory, extension, snapshot, seq}.
+# snapshot maps file name -> (modified iso string, size). Capped at
+# MAX_WATCHES; the oldest watch is evicted when the cap is hit (its id then
+# reports "unknown watch_id" on the next poll). `seq` is a monotonic creation
+# counter used for eviction order.
 _WATCHES: Dict[str, Dict[str, Any]] = {}
 _WATCHES_LOCK = threading.Lock()
+_WATCH_SEQ = 0
 
 
 def _dir_snapshot(directory: str, extension: Optional[str]) -> Dict[str, tuple]:
@@ -213,10 +219,16 @@ def _watch_directory_impl(
         snapshot = _dir_snapshot(directory, extension)
         new_id = str(uuid.uuid4())
         with _WATCHES_LOCK:
+            global _WATCH_SEQ
+            _WATCH_SEQ += 1
+            while len(_WATCHES) >= MAX_WATCHES:  # bound registry growth
+                oldest = min(_WATCHES, key=lambda k: _WATCHES[k]["seq"])
+                del _WATCHES[oldest]
             _WATCHES[new_id] = {
                 "directory": directory,
                 "extension": extension,
                 "snapshot": snapshot,
+                "seq": _WATCH_SEQ,
             }
         return {
             "success": True,
@@ -228,30 +240,30 @@ def _watch_directory_impl(
             "checked_at": checked_at,
         }
 
+    # The whole poll (lookup, diff, snapshot advance) runs under the lock so
+    # concurrent polls of the same watch_id serialize instead of both diffing
+    # against the same stale baseline and clobbering each other's update.
+    # Directory listings here are small, so holding the lock is cheap.
     with _WATCHES_LOCK:
         watch = _WATCHES.get(watch_id)
         if watch is None:
             return _error(f"unknown watch_id: {watch_id}")
-        previous = watch["snapshot"]
         watch_dir = watch["directory"]
         watch_ext = watch["extension"]
-
-    current = _dir_snapshot(watch_dir, watch_ext)
-    new = sorted(name for name in current if name not in previous)
-    modified = sorted(
-        name
-        for name, sig in current.items()
-        if name in previous and previous[name] != sig
-    )
-    deleted = sorted(name for name in previous if name not in current)
-
-    with _WATCHES_LOCK:
-        if watch_id in _WATCHES:  # re-check: may have been dropped concurrently
-            _WATCHES[watch_id] = {
-                "directory": watch_dir,
-                "extension": watch_ext,
-                "snapshot": current,
-            }
+        try:
+            _resolve_dir(watch_dir)
+        except ValueError:
+            return _error(f"watched directory no longer exists: {watch_dir}")
+        previous = watch["snapshot"]
+        current = _dir_snapshot(watch_dir, watch_ext)
+        new = sorted(name for name in current if name not in previous)
+        modified = sorted(
+            name
+            for name, sig in current.items()
+            if name in previous and previous[name] != sig
+        )
+        deleted = sorted(name for name in previous if name not in current)
+        _WATCHES[watch_id] = {**watch, "snapshot": current}
 
     return {
         "success": True,
@@ -293,7 +305,9 @@ def _batch_targets(
 ) -> List[str]:
     """Resolve the file set for a batch run (raises ValueError on bad combos)."""
     if filepaths:
-        return list(filepaths)
+        # De-duplicate while preserving order: results are keyed by path, so
+        # duplicates would silently collapse and skew processed/failed counts.
+        return list(dict.fromkeys(filepaths))
     if directory:
         listing = _list_files_impl(directory, extension)
         if not listing["success"]:
@@ -345,7 +359,7 @@ def _batch_process_impl(
         except Exception as exc:  # noqa: BLE001 - batch must never explode
             return _error(f"unexpected error processing {path}: {exc}")
 
-    workers = max(1, int(max_workers))
+    workers = max(1, min(int(max_workers), MAX_BATCH_WORKERS))
     with ThreadPoolExecutor(max_workers=workers) as pool:
         outcomes = list(pool.map(safe_worker, targets))
 
@@ -465,6 +479,48 @@ def _register_tools(server: FastMCP) -> None:
         )
 
 
+def _resume_resource(name: str) -> FunctionResource:
+    """Build the concrete discovery resource for one resume file."""
+
+    def _read() -> str:
+        return _resume_text(name)
+
+    return FunctionResource(
+        uri=AnyUrl(f"resume://{name}"),
+        name=name,
+        description=f"Extracted text of resumes/{name}",
+        mime_type="text/plain",
+        fn=_read,
+    )
+
+
+def _sync_resume_resources(server: FastMCP) -> None:
+    """Reconcile concrete resume:// resources with the live resumes/ dir.
+
+    Files added after startup become discoverable via ``resources/list``;
+    resources whose file has been deleted are dropped. Removal reaches into
+    the SDK's private registry (no public remove API in mcp 1.x), guarded so
+    a future SDK change degrades to add-only instead of crashing.
+    """
+    index_uri = str(AnyUrl("resume://index"))
+    live = {
+        info["name"]: str(AnyUrl(f"resume://{info['name']}"))
+        for info in fs_tools.list_files(RESUMES_DIR)
+    }
+    manager = server._resource_manager
+    existing = {str(r.uri) for r in manager.list_resources()}
+
+    for name, uri in live.items():
+        if uri not in existing:
+            server.add_resource(_resume_resource(name))
+
+    stale = existing - set(live.values()) - {index_uri}
+    registry = getattr(manager, "_resources", None)
+    if isinstance(registry, dict):
+        for key in [k for k, r in registry.items() if str(r.uri) in stale]:
+            registry.pop(key, None)
+
+
 def _register_resources(server: FastMCP) -> None:
     """Attach the resume:// resources (index, template, per-file concrete)."""
 
@@ -487,26 +543,17 @@ def _register_resources(server: FastMCP) -> None:
         return _resume_text(filename)
 
     # Concrete resources for discovery: resources/list only enumerates
-    # registered resources (templates are listed separately), so register one
-    # per file that exists at startup.
-    for info in fs_tools.list_files(RESUMES_DIR):
-        name = info["name"]
+    # registered resources (templates are never listed by the SDK), and the
+    # corpus changes at runtime (watch_directory exists precisely because new
+    # resumes arrive). Sync once now, then re-sync on every resources/list by
+    # overriding the low-level handler FastMCP registered, so discovery always
+    # reflects the live directory.
+    _sync_resume_resources(server)
 
-        def _make_reader(fname: str):
-            def _read() -> str:
-                return _resume_text(fname)
-
-            return _read
-
-        server.add_resource(
-            FunctionResource(
-                uri=AnyUrl(f"resume://{name}"),
-                name=name,
-                description=f"Extracted text of resumes/{name}",
-                mime_type="text/plain",
-                fn=_make_reader(name),
-            )
-        )
+    @server._mcp_server.list_resources()
+    async def _list_resources_fresh():  # noqa: ANN202 - mirrors SDK signature
+        _sync_resume_resources(server)
+        return await server.list_resources()
 
 
 def _register_routes(server: FastMCP) -> None:
@@ -566,9 +613,13 @@ def main(argv: Optional[Sequence[str]] = None) -> None:
     server.run(transport="streamable-http")
 
 
-# Module-level instance for `mcp dev` / imports; production runs go through
-# main(), which builds a fresh instance from the resolved config.
-mcp = create_server()
+# Lazy module attribute: `mcp dev filesystem_mcp_server.py` still finds a
+# server instance, but plain imports (tests, LocalFileStore) no longer pay an
+# import-time filesystem scan against whatever sandbox root happens to be set.
+def __getattr__(name: str):
+    if name == "mcp":
+        return create_server()
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
 if __name__ == "__main__":

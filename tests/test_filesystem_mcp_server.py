@@ -283,6 +283,62 @@ def test_batch_unknown_operation_errors(sandbox):
     assert "operation" in result["error"]
 
 
+# --- review-fix regressions -------------------------------------------------------
+
+
+def test_watch_registry_is_capped_with_oldest_evicted(sandbox):
+    fs_tools.write_file("docs/a.txt", "a")
+    first_id = srv._watch_directory_impl("docs")["watch_id"]
+    for _ in range(srv.MAX_WATCHES):
+        assert srv._watch_directory_impl("docs")["success"] is True
+
+    with srv._WATCHES_LOCK:
+        assert len(srv._WATCHES) == srv.MAX_WATCHES
+    # The very first watch was the eviction victim.
+    result = srv._watch_directory_impl("docs", watch_id=first_id)
+    assert result["success"] is False
+    assert "unknown watch_id" in result["error"]
+
+
+def test_watch_errors_when_watched_directory_vanishes(sandbox):
+    fs_tools.write_file("docs/a.txt", "a")
+    watch_id = srv._watch_directory_impl("docs")["watch_id"]
+
+    import shutil
+
+    shutil.rmtree(sandbox / "docs")
+    result = srv._watch_directory_impl("docs", watch_id=watch_id)
+    assert result["success"] is False
+    assert "no longer exists" in result["error"]
+
+
+def test_batch_duplicate_filepaths_deduped(sandbox):
+    fs_tools.write_file("r1.txt", "alpha")
+    result = srv._batch_process_impl(filepaths=["r1.txt", "r1.txt", "r1.txt"])
+    assert result["success"] is True
+    assert result["processed"] == 1
+    assert result["failed"] == 0
+    assert list(result["results"]) == ["r1.txt"]
+
+
+def test_batch_max_workers_clamped(sandbox):
+    fs_tools.write_file("r1.txt", "alpha")
+    # Absurd values must neither explode nor spawn unbounded threads.
+    huge = srv._batch_process_impl(filepaths=["r1.txt"], max_workers=10_000)
+    assert huge["success"] is True
+    zero = srv._batch_process_impl(filepaths=["r1.txt"], max_workers=0)
+    assert zero["success"] is True
+
+
+def test_import_has_no_filesystem_side_effect(sandbox):
+    # The lazy `mcp` module attribute builds a server on access, not import.
+    import importlib
+
+    module = importlib.import_module("filesystem_mcp_server")
+    assert "mcp" not in vars(module)
+    assert module.mcp is not None  # __getattr__ path still works
+
+
 # --- MCP protocol (in-memory session) --------------------------------------------
 
 EXPECTED_TOOLS = {
@@ -391,6 +447,24 @@ def test_protocol_read_resource_file_and_index(sandbox):
     index = json.loads(index_result.contents[0].text)
     assert {entry["name"] for entry in index} == {"alice.txt", "bob.txt"}
     assert all("size" in entry and "modified" in entry for entry in index)
+
+
+def test_protocol_list_resources_tracks_live_directory(sandbox):
+    _make_corpus(sandbox)
+    server = srv.create_server(base_dir=str(sandbox))
+
+    # Mutate the corpus AFTER server creation: add carol, remove bob.
+    (sandbox / "resumes" / "carol.txt").write_text("Carol — Go dev", encoding="utf-8")
+    (sandbox / "resumes" / "bob.txt").unlink()
+
+    async def scenario(session):
+        return await session.list_resources()
+
+    result = _run_protocol(server, scenario)
+    uris = {str(r.uri) for r in result.resources}
+    assert any("carol.txt" in u for u in uris), "new file must be discoverable"
+    assert not any("bob.txt" in u for u in uris), "deleted file must be dropped"
+    assert "resume://index" in uris
 
 
 def test_protocol_resource_template_covers_new_files(sandbox):
