@@ -443,6 +443,33 @@ def test_deep_analyze_survives_web_search_failure():
     assert "Web context" not in prompts[0]
 
 
+class _ExplodingFileStore(FakeFileStore):
+    def read_file(self, filepath):
+        raise RuntimeError("MCP session is closed")
+
+
+def test_deep_analyze_survives_file_store_failure():
+    # deep_analyze runs in a parallel Send fan-out: a dead MCP session must
+    # degrade one candidate's analysis, not crash the whole screening step.
+    prompts = []
+
+    def handler(system, prompt):
+        prompts.append(prompt)
+        return "Recommendation: borderline. No resume text available."
+
+    engine = Engine(matcher=_FakeMatcher(), llm=StubLLM(handler),
+                    fs=_ExplodingFileStore())
+    nodes = make_nodes(engine)
+    rec = {"name": "Grace", "resume_path": "resumes/grace.txt", "score": 70}
+    out = nodes["deep_analyze"]({"_cand": rec, "_title": "ML Engineer"})
+
+    analysis = out["screening"]["analyses"][0]
+    assert analysis["name"] == "Grace"
+    assert analysis["recommendation"] == "borderline"
+    # Prompt was still sent, just without resume content.
+    assert prompts and "Resume:\n" in prompts[0]
+
+
 def test_matching_agent_module_no_longer_binds_fs_tools():
     import matching_agent
     assert not hasattr(matching_agent, "fs_tools")

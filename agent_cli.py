@@ -14,12 +14,17 @@ from __future__ import annotations
 
 import argparse
 import os
+import time
 from typing import List, Optional, Tuple
 
 import fs_tools
 from agent_llm import AnthropicLLM
 from job_matcher import JobMatcher
-from matching_agent import MatchingAgent, anonymize_jd_or_resume
+from matching_agent import (
+    MatchingAgent,
+    anonymize_jd_or_resume,
+    write_decision_log,
+)
 from mcp_fs_client import (
     DEFAULT_MCP_URL,
     FileStore,
@@ -113,6 +118,16 @@ def main(argv: Optional[List[str]] = None) -> int:
             print(render_state(state))
             if state.get("last_intent") == "done":
                 break
+
+        # Auditable record of the final run, written through the same store
+        # (i.e. via the MCP server when connected).
+        if state.get("shortlist"):
+            log_path = time.strftime("results/decision_log_%Y%m%d_%H%M%S.json")
+            written = write_decision_log(state, log_path, fs=store)
+            if written.get("success"):
+                print(f"[log] decision log written to {written['filepath']}")
+            else:
+                print(f"[warn] decision log not written: {written.get('error')}")
         print("\nGoodbye.")
     finally:
         for closable in (store, web):

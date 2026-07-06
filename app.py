@@ -119,7 +119,24 @@ def clamp01(value: object) -> float:
 
 
 def get_agent_file_store():
-    """Build the agent's file store once per session: MCP first, local fallback."""
+    """Build the agent's file store once per session: MCP first, local fallback.
+
+    A cached MCP store is health-checked on every rerun; if its session died
+    (e.g. the server restarted), it is closed and rebuilt instead of lingering
+    as a dead connection for the rest of the session.
+    """
+    cached = st.session_state.get("agent_fs")
+    if cached is not None and not st.session_state.get("agent_fs_fallback"):
+        try:
+            alive = cached.ping()
+        except Exception:
+            alive = False
+        if not alive:
+            close = getattr(cached, "close", None)
+            if close is not None:
+                close()
+            st.session_state.pop("agent_fs", None)
+
     if "agent_fs" not in st.session_state:
         from mcp_fs_client import DEFAULT_MCP_URL, LocalFileStore, McpFileStore
 
