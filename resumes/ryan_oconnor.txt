@@ -1,0 +1,30 @@
+Ryan OConnor
+UI Engineer
+London, UK | ryan.oconnor@example.com | +1-555-0117
+
+Professional Summary
+UI Engineer with 6+ years of experience specialising in JavaScript, TypeScript, React. Track record of delivering reliable, measurable results in production systems.
+
+Technical Skills
+- JavaScript
+- TypeScript
+- React
+- CSS
+- HTML
+- Redux
+- Tailwind CSS
+
+Work Experience
+Frontend Engineer, Helio Health (2022 - Present)
+- Built a JavaScript design system used across 2 product teams.
+- Improved Core Web Vitals 20% by optimising TypeScript rendering.
+
+UI Engineer, Summit Robotics (2020 - 2022)
+- Shipped accessible Redux components meeting WCAG 2.1 AA.
+- Migrated a legacy UI to HTML with JavaScript, cutting bundle size 40%.
+
+Projects
+Dashboard Kit: reusable Tailwind CSS charting components with JavaScript.
+
+Education
+M.S. in Computer Science, Lakeside State University (2019)

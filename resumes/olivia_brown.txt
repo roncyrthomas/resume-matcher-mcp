@@ -1,0 +1,34 @@
+Olivia Brown
+Senior Product Designer
+Pune, India | olivia.brown@example.com | +1-555-0106
+
+Professional Summary
+Senior Product Designer with 9+ years of experience specialising in Figma, User Research, Prototyping. Track record of delivering reliable, measurable results in production systems.
+
+Technical Skills
+- Figma
+- User Research
+- Prototyping
+- Design Systems
+- Accessibility
+- HTML
+- CSS
+
+Work Experience
+Senior Product Designer, Mosaic Travel (2022 - Present)
+- Built a Prototyping design system adopted by 4 squads.
+- Improved onboarding conversion 50% through HTML prototypes.
+
+Product Designer, Nimbus Pay (2020 - 2022)
+- Built a CSS design system adopted by 2 squads.
+- Ran 80+ usability studies shaping the product roadmap.
+
+Product Designer, Craft Studio (2017 - 2020)
+- Ran 70+ usability studies shaping the product roadmap.
+- Improved onboarding conversion 60% through User Research prototypes.
+
+Projects
+Design Tokens: cross-platform theming built in CSS.
+
+Education
+B.S. in Human-Computer Interaction, Westlake University (2017)

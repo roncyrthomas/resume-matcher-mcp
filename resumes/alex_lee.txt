@@ -1,0 +1,24 @@
+Alex Lee
+Data Scientist
+Pune, India | alex.lee@example.com | +1-555-0102
+
+PROFILE
+Data Scientist with 5+ years of experience specialising in Python, PyTorch, scikit-learn. Track record of delivering reliable, measurable results in production systems.
+
+CORE COMPETENCIES
+Python, PyTorch, scikit-learn, pandas, SQL, Machine Learning, Spark, Deep Learning, Docker, Airflow
+
+EMPLOYMENT HISTORY
+Machine Learning Engineer, RetailX (2024 - Present)
+- Led feature engineering with pandas and Python across 4 data sources.
+- Shipped an A/B-tested recommendation system using PyTorch and Deep Learning.
+
+Applied Scientist, Orchid Media (2021 - 2024)
+- Shipped an A/B-tested recommendation system using scikit-learn and Machine Learning.
+- Productionised Airflow pipelines serving 8M inferences per day.
+
+KEY PROJECTS
+Resume Screener: NLP classifier built with Docker and scikit-learn.
+
+EDUCATION & TRAINING
+B.S. in Data Science, Lakeside State University (2021)

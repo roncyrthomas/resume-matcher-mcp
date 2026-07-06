@@ -1,0 +1,27 @@
+Aisha Bello
+Application Security Engineer
+Amsterdam, Netherlands | aisha.bello@example.com | +1-555-0135
+
+PROFILE
+Application Security Engineer with 5+ years of experience specialising in Penetration Testing, OWASP, Burp Suite. Track record of delivering reliable, measurable results in production systems.
+
+CORE COMPETENCIES
+Penetration Testing, OWASP, Burp Suite, Linux, Python, AWS, Threat Modeling, Docker, SIEM
+
+EDUCATION & TRAINING
+B.Sc. in Computer Science, Tech Institute of Engineering (2020)
+
+EMPLOYMENT HISTORY
+Security Engineer, AppWorks (2024 - Present)
+- Ran 80+ penetration tests; remediated all critical findings.
+- Cut mean time to detect 60% by tuning Docker alerting.
+
+Security Engineer, FinServe (2021 - 2024)
+- Ran 70+ penetration tests; remediated all critical findings.
+- Embedded Linux checks into CI, blocking vulnerable releases.
+
+KEY PROJECTS
+AppSec Pipeline: automated Linux scanning with AWS triage.
+
+LICENSES & CERTIFICATIONS
+- CISSP

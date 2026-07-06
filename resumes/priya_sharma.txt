@@ -1,0 +1,39 @@
+Priya Sharma
+Senior Data Scientist
+Pune, India | priya.sharma@example.com | +1-555-0108
+
+Professional Summary
+Senior Data Scientist with 7+ years of experience specialising in Python, PyTorch, scikit-learn. Track record of delivering reliable, measurable results in production systems.
+
+Technical Skills
+- Python
+- PyTorch
+- scikit-learn
+- pandas
+- SQL
+- Machine Learning
+- Spark
+- TensorFlow
+- Computer Vision
+
+Work Experience
+Senior Machine Learning Engineer, Mosaic Travel (2024 - Present)
+- Productionised PyTorch pipelines serving 4M inferences per day.
+- Built and deployed Computer Vision models improving prediction accuracy by 35%.
+
+Machine Learning Engineer, Northwind Analytics (2021 - 2024)
+- Built and deployed TensorFlow models improving prediction accuracy by 60%.
+- Productionised pandas pipelines serving 8M inferences per day.
+
+Machine Learning Engineer, BlueRiver Systems (2019 - 2021)
+- Built and deployed Computer Vision models improving prediction accuracy by 35%.
+- Led feature engineering with SQL and pandas across 4 data sources.
+
+Projects
+Resume Screener: NLP classifier built with scikit-learn and TensorFlow.
+
+Education
+B.Sc. in Statistics, Westlake University (2018)
+
+Certifications
+- TensorFlow Developer Certificate

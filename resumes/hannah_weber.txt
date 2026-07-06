@@ -1,0 +1,20 @@
+Hannah Weber
+Product Engineer
+Amsterdam, Netherlands | hannah.weber@example.com | +1-555-0120
+
+SUMMARY
+Product Engineer with 3+ years of experience specialising in Python, React, TypeScript. Track record of delivering reliable, measurable results in production systems.
+
+SKILLS
+Python, React, TypeScript, PostgreSQL, Docker, Next.js, GraphQL
+
+EXPERIENCE
+Product Engineer, FinServe (2023 - Present)
+- Delivered TypeScript + Next.js features end to end for 50k users.
+- Built REST and GraphQL APIs in GraphQL consumed by Next.js clients.
+
+PROJECTS
+Marketplace MVP: Python backend with a Docker storefront.
+
+EDUCATION
+M.Tech in Software Engineering, Westlake University (2023)

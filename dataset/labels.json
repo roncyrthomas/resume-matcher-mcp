@@ -1,0 +1,713 @@
+{
+  "seed": 42,
+  "today_year": 2026,
+  "resumes": {
+    "john_doe.pdf": {
+      "name": "John Doe",
+      "role": "backend_python",
+      "title": "Senior Backend Engineer",
+      "total_years": 8,
+      "education_level": "bachelor",
+      "skills": [
+        "Django",
+        "Docker",
+        "FastAPI",
+        "Flask",
+        "Microservices",
+        "PostgreSQL",
+        "Python",
+        "REST APIs",
+        "Redis"
+      ],
+      "format": ".pdf"
+    },
+    "jane_smith.docx": {
+      "name": "Jane Smith",
+      "role": "frontend",
+      "title": "Senior Frontend Developer",
+      "total_years": 9,
+      "education_level": "master",
+      "skills": [
+        "CSS",
+        "GraphQL",
+        "HTML",
+        "JavaScript",
+        "Next.js",
+        "React",
+        "Tailwind CSS",
+        "TypeScript"
+      ],
+      "format": ".docx"
+    },
+    "alex_lee.txt": {
+      "name": "Alex Lee",
+      "role": "ml",
+      "title": "Data Scientist",
+      "total_years": 5,
+      "education_level": "bachelor",
+      "skills": [
+        "Airflow",
+        "Deep Learning",
+        "Docker",
+        "Machine Learning",
+        "PyTorch",
+        "Python",
+        "SQL",
+        "Spark",
+        "pandas",
+        "scikit-learn"
+      ],
+      "format": ".txt"
+    },
+    "maria_garcia.pdf": {
+      "name": "Maria Garcia",
+      "role": "devops",
+      "title": "Senior Site Reliability Engineer",
+      "total_years": 9,
+      "education_level": "bachelor",
+      "skills": [
+        "AWS",
+        "CI/CD",
+        "Docker",
+        "GCP",
+        "Grafana",
+        "Helm",
+        "Kubernetes",
+        "Linux",
+        "Prometheus",
+        "Terraform"
+      ],
+      "format": ".pdf"
+    },
+    "sam_patel.txt": {
+      "name": "Sam Patel",
+      "role": "backend_java",
+      "title": "Senior Java Engineer",
+      "total_years": 10,
+      "education_level": "bachelor",
+      "skills": [
+        "AWS",
+        "Docker",
+        "Java",
+        "Kafka",
+        "Microservices",
+        "MySQL",
+        "REST APIs",
+        "Spring Boot"
+      ],
+      "format": ".txt"
+    },
+    "lin_wei.docx": {
+      "name": "Lin Wei",
+      "role": "ml",
+      "title": "Machine Learning Engineer",
+      "total_years": 6,
+      "education_level": "master",
+      "skills": [
+        "Airflow",
+        "Machine Learning",
+        "NLP",
+        "PyTorch",
+        "Python",
+        "SQL",
+        "pandas",
+        "scikit-learn"
+      ],
+      "format": ".docx"
+    },
+    "olivia_brown.txt": {
+      "name": "Olivia Brown",
+      "role": "design",
+      "title": "Senior Product Designer",
+      "total_years": 9,
+      "education_level": "bachelor",
+      "skills": [
+        "Accessibility",
+        "CSS",
+        "Design Systems",
+        "Figma",
+        "HTML",
+        "Prototyping",
+        "User Research"
+      ],
+      "format": ".txt"
+    },
+    "noah_kim.pdf": {
+      "name": "Noah Kim",
+      "role": "fullstack",
+      "title": "Product Engineer",
+      "total_years": 6,
+      "education_level": "phd",
+      "skills": [
+        "Docker",
+        "FastAPI",
+        "Node.js",
+        "PostgreSQL",
+        "Python",
+        "React",
+        "TypeScript"
+      ],
+      "format": ".pdf"
+    },
+    "priya_sharma.txt": {
+      "name": "Priya Sharma",
+      "role": "ml",
+      "title": "Senior Data Scientist",
+      "total_years": 7,
+      "education_level": "bachelor",
+      "skills": [
+        "Computer Vision",
+        "Machine Learning",
+        "PyTorch",
+        "Python",
+        "SQL",
+        "Spark",
+        "TensorFlow",
+        "pandas",
+        "scikit-learn"
+      ],
+      "format": ".txt"
+    },
+    "daniel_okafor.pdf": {
+      "name": "Daniel Okafor",
+      "role": "ml",
+      "title": "Applied Scientist",
+      "total_years": 3,
+      "education_level": "bachelor",
+      "skills": [
+        "AWS",
+        "Computer Vision",
+        "Machine Learning",
+        "NLP",
+        "PyTorch",
+        "Python",
+        "SQL",
+        "Spark",
+        "pandas",
+        "scikit-learn"
+      ],
+      "format": ".pdf"
+    },
+    "grace_chen.docx": {
+      "name": "Grace Chen",
+      "role": "ml",
+      "title": "Staff Machine Learning Engineer",
+      "total_years": 11,
+      "education_level": "phd",
+      "skills": [
+        "Docker",
+        "MLOps",
+        "Machine Learning",
+        "PyTorch",
+        "Python",
+        "SQL",
+        "TensorFlow",
+        "pandas",
+        "scikit-learn"
+      ],
+      "format": ".docx"
+    },
+    "ethan_walker.txt": {
+      "name": "Ethan Walker",
+      "role": "backend_python",
+      "title": "Software Engineer, Backend",
+      "total_years": 4,
+      "education_level": "master",
+      "skills": [
+        "AWS",
+        "Docker",
+        "FastAPI",
+        "Flask",
+        "PostgreSQL",
+        "Python",
+        "REST APIs"
+      ],
+      "format": ".txt"
+    },
+    "sofia_rossi.pdf": {
+      "name": "Sofia Rossi",
+      "role": "backend_python",
+      "title": "Backend Engineer",
+      "total_years": 6,
+      "education_level": "bachelor",
+      "skills": [
+        "AWS",
+        "Django",
+        "Docker",
+        "FastAPI",
+        "MongoDB",
+        "PostgreSQL",
+        "Python",
+        "REST APIs"
+      ],
+      "format": ".pdf"
+    },
+    "omar_hassan.docx": {
+      "name": "Omar Hassan",
+      "role": "backend_python",
+      "title": "Staff Software Engineer, Backend",
+      "total_years": 12,
+      "education_level": "master",
+      "skills": [
+        "AWS",
+        "Django",
+        "Docker",
+        "FastAPI",
+        "PostgreSQL",
+        "Python",
+        "REST APIs",
+        "Redis"
+      ],
+      "format": ".docx"
+    },
+    "ava_thompson.txt": {
+      "name": "Ava Thompson",
+      "role": "backend_java",
+      "title": "Senior Java Engineer",
+      "total_years": 5,
+      "education_level": "master",
+      "skills": [
+        "Docker",
+        "Java",
+        "Kafka",
+        "Kubernetes",
+        "MySQL",
+        "REST APIs",
+        "Spring Boot"
+      ],
+      "format": ".txt"
+    },
+    "lucas_martin.pdf": {
+      "name": "Lucas Martin",
+      "role": "backend_java",
+      "title": "Senior Java Engineer",
+      "total_years": 7,
+      "education_level": "bachelor",
+      "skills": [
+        "AWS",
+        "Java",
+        "Kafka",
+        "Kubernetes",
+        "MySQL",
+        "REST APIs",
+        "Spring Boot"
+      ],
+      "format": ".pdf"
+    },
+    "isabella_silva.docx": {
+      "name": "Isabella Silva",
+      "role": "frontend",
+      "title": "UI Engineer",
+      "total_years": 4,
+      "education_level": "phd",
+      "skills": [
+        "CSS",
+        "GraphQL",
+        "HTML",
+        "JavaScript",
+        "React",
+        "TypeScript",
+        "Vue.js"
+      ],
+      "format": ".docx"
+    },
+    "ryan_oconnor.txt": {
+      "name": "Ryan OConnor",
+      "role": "frontend",
+      "title": "UI Engineer",
+      "total_years": 6,
+      "education_level": "master",
+      "skills": [
+        "CSS",
+        "HTML",
+        "JavaScript",
+        "React",
+        "Redux",
+        "Tailwind CSS",
+        "TypeScript"
+      ],
+      "format": ".txt"
+    },
+    "mei_tanaka.pdf": {
+      "name": "Mei Tanaka",
+      "role": "frontend",
+      "title": "Junior Frontend Developer",
+      "total_years": 2,
+      "education_level": "master",
+      "skills": [
+        "CSS",
+        "Cypress",
+        "HTML",
+        "JavaScript",
+        "React",
+        "TypeScript",
+        "Vue.js"
+      ],
+      "format": ".pdf"
+    },
+    "arjun_mehta.docx": {
+      "name": "Arjun Mehta",
+      "role": "fullstack",
+      "title": "Senior Full Stack Developer",
+      "total_years": 8,
+      "education_level": "master",
+      "skills": [
+        "Docker",
+        "GraphQL",
+        "Next.js",
+        "Node.js",
+        "PostgreSQL",
+        "Python",
+        "React",
+        "Redis",
+        "TypeScript"
+      ],
+      "format": ".docx"
+    },
+    "hannah_weber.txt": {
+      "name": "Hannah Weber",
+      "role": "fullstack",
+      "title": "Product Engineer",
+      "total_years": 3,
+      "education_level": "master",
+      "skills": [
+        "Docker",
+        "GraphQL",
+        "Next.js",
+        "PostgreSQL",
+        "Python",
+        "React",
+        "TypeScript"
+      ],
+      "format": ".txt"
+    },
+    "david_cohen.pdf": {
+      "name": "David Cohen",
+      "role": "fullstack",
+      "title": "Staff Full-Stack Engineer",
+      "total_years": 11,
+      "education_level": "bachelor",
+      "skills": [
+        "Docker",
+        "GraphQL",
+        "Next.js",
+        "Node.js",
+        "PostgreSQL",
+        "Python",
+        "React",
+        "Redis",
+        "TypeScript"
+      ],
+      "format": ".pdf"
+    },
+    "fatima_khan.docx": {
+      "name": "Fatima Khan",
+      "role": "devops",
+      "title": "DevOps Engineer",
+      "total_years": 6,
+      "education_level": "bachelor",
+      "skills": [
+        "AWS",
+        "Bash",
+        "CI/CD",
+        "Docker",
+        "Kubernetes",
+        "Linux",
+        "Prometheus",
+        "Terraform"
+      ],
+      "format": ".docx"
+    },
+    "carlos_mendez.txt": {
+      "name": "Carlos Mendez",
+      "role": "devops",
+      "title": "Platform Engineer",
+      "total_years": 4,
+      "education_level": "master",
+      "skills": [
+        "AWS",
+        "Bash",
+        "CI/CD",
+        "Docker",
+        "Grafana",
+        "Helm",
+        "Kubernetes",
+        "Linux",
+        "Terraform"
+      ],
+      "format": ".txt"
+    },
+    "emily_davis.pdf": {
+      "name": "Emily Davis",
+      "role": "devops",
+      "title": "Staff Site Reliability Engineer",
+      "total_years": 12,
+      "education_level": "bachelor",
+      "skills": [
+        "AWS",
+        "CI/CD",
+        "Docker",
+        "Helm",
+        "Kubernetes",
+        "Linux",
+        "Prometheus",
+        "Terraform"
+      ],
+      "format": ".pdf"
+    },
+    "viktor_petrov.docx": {
+      "name": "Viktor Petrov",
+      "role": "data_engineer",
+      "title": "Senior Big Data Engineer",
+      "total_years": 8,
+      "education_level": "master",
+      "skills": [
+        "AWS",
+        "Airflow",
+        "Data Warehousing",
+        "ETL",
+        "PostgreSQL",
+        "Python",
+        "SQL",
+        "Spark",
+        "dbt"
+      ],
+      "format": ".docx"
+    },
+    "nina_johansson.txt": {
+      "name": "Nina Johansson",
+      "role": "data_engineer",
+      "title": "Big Data Engineer",
+      "total_years": 5,
+      "education_level": "master",
+      "skills": [
+        "AWS",
+        "Airflow",
+        "ETL",
+        "PostgreSQL",
+        "Python",
+        "SQL",
+        "Snowflake",
+        "Spark",
+        "dbt"
+      ],
+      "format": ".txt"
+    },
+    "tomas_novak.pdf": {
+      "name": "Tomas Novak",
+      "role": "data_engineer",
+      "title": "Big Data Engineer",
+      "total_years": 3,
+      "education_level": "master",
+      "skills": [
+        "AWS",
+        "Airflow",
+        "Data Warehousing",
+        "ETL",
+        "Python",
+        "SQL",
+        "Snowflake",
+        "Spark",
+        "dbt"
+      ],
+      "format": ".pdf"
+    },
+    "leila_aziz.docx": {
+      "name": "Leila Aziz",
+      "role": "data_engineer",
+      "title": "Staff Data Engineer",
+      "total_years": 10,
+      "education_level": "master",
+      "skills": [
+        "AWS",
+        "Airflow",
+        "ETL",
+        "Kafka",
+        "PostgreSQL",
+        "Python",
+        "SQL",
+        "Spark"
+      ],
+      "format": ".docx"
+    },
+    "jack_murphy.txt": {
+      "name": "Jack Murphy",
+      "role": "mobile",
+      "title": "Senior Android Developer",
+      "total_years": 7,
+      "education_level": "bachelor",
+      "skills": [
+        "Android",
+        "Firebase",
+        "Flutter",
+        "Git",
+        "Kotlin",
+        "REST APIs",
+        "iOS"
+      ],
+      "format": ".txt"
+    },
+    "chloe_dubois.pdf": {
+      "name": "Chloe Dubois",
+      "role": "mobile",
+      "title": "Mobile Engineer",
+      "total_years": 4,
+      "education_level": "bachelor",
+      "skills": [
+        "Android",
+        "Firebase",
+        "Git",
+        "GraphQL",
+        "Kotlin",
+        "REST APIs",
+        "React Native",
+        "iOS"
+      ],
+      "format": ".pdf"
+    },
+    "andre_williams.docx": {
+      "name": "Andre Williams",
+      "role": "mobile",
+      "title": "Senior Mobile Engineer",
+      "total_years": 9,
+      "education_level": "master",
+      "skills": [
+        "Android",
+        "Git",
+        "Kotlin",
+        "REST APIs",
+        "React Native",
+        "iOS"
+      ],
+      "format": ".docx"
+    },
+    "yuki_sato.txt": {
+      "name": "Yuki Sato",
+      "role": "qa",
+      "title": "QA Automation Engineer",
+      "total_years": 6,
+      "education_level": "master",
+      "skills": [
+        "CI/CD",
+        "Cypress",
+        "Docker",
+        "JUnit",
+        "Java",
+        "Python",
+        "REST APIs",
+        "Selenium",
+        "pytest"
+      ],
+      "format": ".txt"
+    },
+    "elena_petrova.pdf": {
+      "name": "Elena Petrova",
+      "role": "qa",
+      "title": "Senior Software Engineer in Test",
+      "total_years": 9,
+      "education_level": "phd",
+      "skills": [
+        "CI/CD",
+        "JUnit",
+        "Playwright",
+        "Python",
+        "REST APIs",
+        "Selenium",
+        "pytest"
+      ],
+      "format": ".pdf"
+    },
+    "marcus_reed.docx": {
+      "name": "Marcus Reed",
+      "role": "security",
+      "title": "Senior Security Engineer",
+      "total_years": 8,
+      "education_level": "bachelor",
+      "skills": [
+        "AWS",
+        "Burp Suite",
+        "Linux",
+        "OWASP",
+        "Penetration Testing",
+        "Python",
+        "Threat Modeling"
+      ],
+      "format": ".docx"
+    },
+    "aisha_bello.txt": {
+      "name": "Aisha Bello",
+      "role": "security",
+      "title": "Application Security Engineer",
+      "total_years": 5,
+      "education_level": "bachelor",
+      "skills": [
+        "AWS",
+        "Burp Suite",
+        "Docker",
+        "Linux",
+        "OWASP",
+        "Penetration Testing",
+        "Python",
+        "SIEM",
+        "Threat Modeling"
+      ],
+      "format": ".txt"
+    }
+  },
+  "job_descriptions": {
+    "senior_ml_engineer.txt": {
+      "title": "Senior Machine Learning Engineer",
+      "primary_roles": [
+        "ml"
+      ],
+      "adjacent_roles": [
+        "data_engineer"
+      ]
+    },
+    "backend_python_engineer.txt": {
+      "title": "Backend Engineer (Python)",
+      "primary_roles": [
+        "backend_python"
+      ],
+      "adjacent_roles": [
+        "fullstack"
+      ]
+    },
+    "frontend_react_engineer.txt": {
+      "title": "Frontend Engineer (React)",
+      "primary_roles": [
+        "frontend"
+      ],
+      "adjacent_roles": [
+        "fullstack"
+      ]
+    },
+    "devops_platform_engineer.txt": {
+      "title": "DevOps / Platform Engineer",
+      "primary_roles": [
+        "devops"
+      ],
+      "adjacent_roles": []
+    },
+    "data_platform_engineer.txt": {
+      "title": "Data Engineer",
+      "primary_roles": [
+        "data_engineer"
+      ],
+      "adjacent_roles": [
+        "ml",
+        "backend_python"
+      ]
+    },
+    "fullstack_product_engineer.txt": {
+      "title": "Full-Stack Product Engineer",
+      "primary_roles": [
+        "fullstack"
+      ],
+      "adjacent_roles": [
+        "frontend",
+        "backend_python"
+      ]
+    }
+  }
+}

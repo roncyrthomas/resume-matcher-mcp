@@ -1,0 +1,33 @@
+Ava Thompson
+Senior Java Engineer
+London, UK | ava.thompson@example.com | +1-555-0114
+
+Professional Summary
+Senior Java Engineer with 5+ years of experience specialising in Java, Spring Boot, MySQL. Track record of delivering reliable, measurable results in production systems.
+
+Technical Skills
+- Java
+- Spring Boot
+- MySQL
+- Kafka
+- REST APIs
+- Docker
+- Kubernetes
+
+Work Experience
+Java Backend Developer, Helio Health (2022 - Present)
+- Designed Kubernetes services processing 1M transactions daily.
+- Hardened Kafka APIs with circuit breakers and structured retries.
+
+Software Engineer, Java, BlueRiver Systems (2021 - 2022)
+- Modernised legacy modules into REST APIs microservices on Java.
+- Designed REST APIs services processing 1M transactions daily.
+
+Projects
+Ledger Service: double-entry bookkeeping engine on Docker and Kafka.
+
+Education
+Master of Science in Information Systems, Tech Institute of Engineering (2020)
+
+Certifications
+- Oracle Certified Professional: Java SE

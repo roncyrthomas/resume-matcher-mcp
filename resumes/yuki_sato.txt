@@ -1,0 +1,27 @@
+Yuki Sato
+QA Automation Engineer
+Berlin, Germany | yuki.sato@example.com | +1-555-0132
+
+SUMMARY
+QA Automation Engineer with 6+ years of experience specialising in Selenium, Python, pytest. Track record of delivering reliable, measurable results in production systems.
+
+SKILLS
+Selenium, Python, pytest, CI/CD, REST APIs, JUnit, Java, Docker, Cypress
+
+EXPERIENCE
+Software Engineer in Test, HostPro (2024 - Present)
+- Cut flaky tests 20% by stabilising REST APIs fixtures.
+- Automated API contract tests with pytest and Docker.
+
+Software Engineer in Test, Pixel Labs (2020 - 2024)
+- Cut flaky tests 50% by stabilising Selenium fixtures.
+- Automated API contract tests with JUnit and Docker.
+
+PROJECTS
+Test Harness: parallel REST APIs runner integrated into Docker.
+
+EDUCATION
+Master of Science in Information Systems, Riverside University (2020)
+
+CERTIFICATIONS
+- ISTQB Certified Tester

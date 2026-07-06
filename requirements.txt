@@ -1,0 +1,35 @@
+# LLM integration (Milestone 1)
+# Floor pin (not exact): a global langchain install may require a newer
+# anthropic, and the tool-use API used here is stable across these versions.
+anthropic>=0.39.0
+python-dotenv==1.0.1
+
+# File parsing
+pdfplumber==0.11.4
+pypdf==4.3.1
+python-docx==1.1.2
+
+# Sample-data generation (scripts/make_samples.py, scripts/make_dataset.py)
+fpdf2==2.7.9
+
+# Milestone 2 — RAG pipeline
+chromadb>=1.0,<2
+sentence-transformers>=3.0
+rank-bm25==0.2.2
+onnxruntime>=1.20         # fallback embedder (same MiniLM model, no torch)
+
+# Milestone 2 — analysis notebook
+pandas>=2.0
+matplotlib>=3.8
+nbformat>=5.10
+nbclient>=0.10
+ipykernel>=6.29
+
+# Testing
+pytest==8.3.3
+
+# Next-level — UI
+streamlit>=1.40
+
+# Milestone 3 — LangGraph conversational matching agent
+langgraph>=0.2

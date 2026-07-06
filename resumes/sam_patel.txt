@@ -1,0 +1,32 @@
+Sam Patel
+Senior Java Engineer
+Pune, India | sam.patel@example.com | +1-555-0104
+
+SUMMARY
+Senior Java Engineer with 10+ years of experience specialising in Java, Spring Boot, MySQL. Track record of delivering reliable, measurable results in production systems.
+
+SKILLS
+Java, Spring Boot, MySQL, Kafka, REST APIs, Docker, Microservices, AWS
+
+EDUCATION
+B.S. in Computer Science, National Institute of Technology (2016)
+
+EXPERIENCE
+Senior Java Engineer, FinServe (2021 - Present)
+- Hardened Kafka APIs with circuit breakers and structured retries.
+- Improved throughput 40% by introducing REST APIs message streaming.
+
+Java Backend Developer, Acme Cloud (2020 - 2021)
+- Designed Kafka services processing 2M transactions daily.
+- Hardened Java APIs with circuit breakers and structured retries.
+
+Senior Java Engineer, WebStart (2018 - 2020)
+- Hardened Java APIs with circuit breakers and structured retries.
+- Designed Java services processing 2M transactions daily.
+
+Software Engineer, Java, Quant Co (2016 - 2018)
+- Hardened AWS APIs with circuit breakers and structured retries.
+- Improved throughput 20% by introducing Kafka message streaming.
+
+PROJECTS
+Ledger Service: double-entry bookkeeping engine on Spring Boot and Java.

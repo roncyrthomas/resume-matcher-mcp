@@ -1,0 +1,24 @@
+# Secrets
+.env
+
+# Generated assistant output
+summaries/
+results/
+
+# Vector store + model caches
+.chroma/
+.cache/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+.mypy_cache/
+
+# OS
+Thumbs.db
+.DS_Store
+.superpowers/

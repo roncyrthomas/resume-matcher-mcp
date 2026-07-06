@@ -1,0 +1,32 @@
+Carlos Mendez
+Platform Engineer
+Seattle, WA | carlos.mendez@example.com | +1-555-0123
+
+Professional Summary
+Platform Engineer with 4+ years of experience specialising in Kubernetes, Terraform, AWS. Track record of delivering reliable, measurable results in production systems.
+
+Technical Skills
+- Kubernetes
+- Terraform
+- AWS
+- Docker
+- CI/CD
+- Linux
+- Grafana
+- Bash
+- Helm
+
+Education
+Master of Science in Information Systems, Tech Institute of Engineering (2021)
+
+Work Experience
+DevOps Engineer, FinServe (2023 - Present)
+- Automated Helm infrastructure with Linux, cutting provisioning time 60%.
+- Cut deployment lead time 40% by rebuilding Linux pipelines.
+
+Platform Engineer, Summit Robotics (2022 - 2023)
+- Ran 20+ Bash clusters with GitOps-driven deployments.
+- Cut deployment lead time 50% by rebuilding Terraform pipelines.
+
+Projects
+Self-Service Platform: Terraform modules enabling one-click environments.

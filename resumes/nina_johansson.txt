@@ -1,0 +1,24 @@
+Nina Johansson
+Big Data Engineer
+London, UK | nina.johansson@example.com | +1-555-0126
+
+PROFILE
+Big Data Engineer with 5+ years of experience specialising in Python, SQL, Spark. Track record of delivering reliable, measurable results in production systems.
+
+CORE COMPETENCIES
+Python, SQL, Spark, Airflow, ETL, Snowflake, dbt, AWS, PostgreSQL
+
+EMPLOYMENT HISTORY
+Data Engineer, AppWorks (2024 - Present)
+- Modelled analytics tables in SQL powering 90+ dashboards.
+- Cut pipeline failures 35% with AWS data-quality checks.
+
+Big Data Engineer, Northwind Analytics (2021 - 2024)
+- Modelled analytics tables in Python powering 90+ dashboards.
+- Cut pipeline failures 20% with ETL data-quality checks.
+
+KEY PROJECTS
+CDC Pipeline: change-data-capture into PostgreSQL using Spark.
+
+EDUCATION & TRAINING
+M.Tech in Data Science, Westlake University (2020)

@@ -1,0 +1,34 @@
+Ethan Walker
+Software Engineer, Backend
+London, UK | ethan.walker@example.com | +1-555-0111
+
+Professional Summary
+Software Engineer, Backend with 4+ years of experience specialising in Python, FastAPI, PostgreSQL. Track record of delivering reliable, measurable results in production systems.
+
+Technical Skills
+- Python
+- FastAPI
+- PostgreSQL
+- Docker
+- REST APIs
+- AWS
+- Flask
+
+Education
+M.Tech in Software Engineering, Global Tech University (2021)
+
+Work Experience
+Software Engineer, Backend, Craft Studio (2024 - Present)
+- Migrated a monolith to Docker microservices with zero-downtime releases.
+- Owned CI/CD pipelines deploying Flask services 2x per week.
+
+Python Developer, Acme Cloud (2022 - 2024)
+- Designed PostgreSQL microservices handling 8M requests per day.
+- Owned CI/CD pipelines deploying Docker services 9x per week.
+
+Projects
+Billing API: idempotent payment service in REST APIs backed by Flask.
+Rate Limiter: distributed limiter using Python and Docker.
+
+Certifications
+- AWS Certified Developer - Associate

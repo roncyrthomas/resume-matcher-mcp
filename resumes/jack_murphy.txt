@@ -1,0 +1,34 @@
+Jack Murphy
+Senior Android Developer
+Seattle, WA | jack.murphy@example.com | +1-555-0129
+
+Professional Summary
+Senior Android Developer with 7+ years of experience specialising in Kotlin, Android, REST APIs. Track record of delivering reliable, measurable results in production systems.
+
+Technical Skills
+- Kotlin
+- Android
+- REST APIs
+- Git
+- Flutter
+- Firebase
+- iOS
+
+Work Experience
+Senior Android Developer, WebStart (2024 - Present)
+- Cut app startup time 60% by profiling Flutter initialisation.
+- Shipped Kotlin apps with 400k+ installs and 4.7-star ratings.
+
+Android Developer, HostPro (2021 - 2024)
+- Led migration from Android to iOS, reducing crash rate 70%.
+- Built offline-first sync with Flutter and Kotlin.
+
+Mobile Engineer, Loop (2019 - 2021)
+- Built offline-first sync with Kotlin and REST APIs.
+- Shipped iOS apps with 300k+ installs and 4.7-star ratings.
+
+Projects
+Fitness Tracker: Android app with Git cloud sync.
+
+Education
+Bachelor of Technology in Computer Science, Westlake University (2019)
