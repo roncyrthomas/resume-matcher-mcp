@@ -305,3 +305,157 @@ def test_write_decision_log_roundtrips(tmp_path, monkeypatch):
     assert res["success"]
     data = json.loads((tmp_path / "logs" / "run.json").read_text(encoding="utf-8"))
     assert data["title"] == "ML" and data["candidates"][0]["name"] == "A"
+
+
+# --- Task 14: MCP facade injection (FileStore through the Engine) ----------------
+
+from mcp_fs_client import FileStore, LocalFileStore
+
+
+class FakeFileStore:
+    """Records calls; returns canned success dicts for any path."""
+
+    def __init__(self, content: str = "PYTHON PYTORCH RESUME BODY"):
+        self.content = content
+        self.reads: list = []
+        self.writes: list = []
+
+    def read_file(self, filepath):
+        self.reads.append(filepath)
+        return {"success": True, "filepath": filepath, "content": self.content,
+                "metadata": {}}
+
+    def write_file(self, filepath, content):
+        self.writes.append((filepath, content))
+        return {"success": True, "filepath": filepath,
+                "bytes_written": len(content.encode("utf-8"))}
+
+    def list_files(self, directory, extension=None):
+        return {"success": True, "files": [], "count": 0}
+
+    def search_in_file(self, filepath, keyword):
+        return {"success": True, "match_count": 0, "matches": []}
+
+    def watch_directory(self, directory=".", extension=None, watch_id=None):
+        return {"success": True, "watch_id": "w1", "changes": []}
+
+    def batch_process(self, filepaths=None, directory=None, extension=None,
+                      operation="read", keyword=None, max_workers=4):
+        return {"success": True, "results": []}
+
+
+class _FakeMatcher:
+    """Never consulted by the nodes under test here."""
+
+    def match(self, *args, **kwargs):  # pragma: no cover - defensive
+        raise AssertionError("matcher must not be called")
+
+
+def test_fake_file_store_satisfies_protocol():
+    assert isinstance(FakeFileStore(), FileStore)
+    assert isinstance(LocalFileStore(), FileStore)
+
+
+def test_deep_analyze_reads_resume_through_engine_fs():
+    prompts = []
+
+    def handler(system, prompt):
+        prompts.append(prompt)
+        return "Recommendation: hire. Solid PyTorch depth."
+
+    fake_fs = FakeFileStore(content="PYTORCH-RESUME-BODY")
+    engine = Engine(matcher=_FakeMatcher(), llm=StubLLM(handler), fs=fake_fs)
+    nodes = make_nodes(engine)
+    rec = {"name": "Grace", "resume_path": "resumes/grace.txt", "score": 88}
+    out = nodes["deep_analyze"]({"_cand": rec, "_title": "ML Engineer"})
+
+    assert fake_fs.reads == ["resumes/grace.txt"]
+    analysis = out["screening"]["analyses"][0]
+    assert analysis["name"] == "Grace"
+    assert analysis["analysis"] == "Recommendation: hire. Solid PyTorch depth."
+    assert "PYTORCH-RESUME-BODY" in prompts[0]
+
+
+def test_write_decision_log_uses_injected_store():
+    fake_fs = FakeFileStore()
+    state = {"requirements": {"title": "ML", "weights": {"skills": 0.3}},
+             "shortlist": [{"name": "A", "score": 90,
+                            "breakdown": {}, "reasoning": "r"}]}
+    res = write_decision_log(state, "logs/run.json", fs=fake_fs)
+    assert res["success"]
+    assert len(fake_fs.writes) == 1
+    path, content = fake_fs.writes[0]
+    assert path == "logs/run.json"
+    data = json.loads(content)
+    assert {"title", "weights", "candidates"} <= data.keys()
+    assert data["candidates"][0]["name"] == "A"
+
+
+class _FakeWeb:
+    def __init__(self, result="MARKET-CONTEXT-TOKEN"):
+        self.result = result
+        self.queries: list = []
+
+    def search(self, query, max_results=5):
+        self.queries.append(query)
+        return self.result
+
+
+class _ExplodingWeb:
+    def search(self, query, max_results=5):
+        raise RuntimeError("network down")
+
+
+def test_deep_analyze_appends_web_context_to_prompt():
+    prompts = []
+
+    def handler(system, prompt):
+        prompts.append(prompt)
+        return "Recommendation: hire."
+
+    web = _FakeWeb()
+    engine = Engine(matcher=_FakeMatcher(), llm=StubLLM(handler),
+                    fs=FakeFileStore(), web=web)
+    nodes = make_nodes(engine)
+    rec = {"name": "Grace", "resume_path": "resumes/grace.txt", "score": 88}
+    out = nodes["deep_analyze"]({"_cand": rec, "_title": "ML Engineer"})
+
+    assert web.queries and "ML Engineer" in web.queries[0]
+    assert "MARKET-CONTEXT-TOKEN" in prompts[0]
+    assert out["screening"]["analyses"][0]["recommendation"] == "hire"
+
+
+def test_deep_analyze_survives_web_search_failure():
+    prompts = []
+
+    def handler(system, prompt):
+        prompts.append(prompt)
+        return "Recommendation: borderline."
+
+    engine = Engine(matcher=_FakeMatcher(), llm=StubLLM(handler),
+                    fs=FakeFileStore(), web=_ExplodingWeb())
+    nodes = make_nodes(engine)
+    rec = {"name": "Grace", "resume_path": "resumes/grace.txt", "score": 50}
+    out = nodes["deep_analyze"]({"_cand": rec, "_title": "ML Engineer"})
+
+    assert out["screening"]["analyses"][0]["recommendation"] == "borderline"
+    assert "MARKET-CONTEXT-TOKEN" not in prompts[0]
+    assert "Web context" not in prompts[0]
+
+
+def test_matching_agent_module_no_longer_binds_fs_tools():
+    import matching_agent
+    assert not hasattr(matching_agent, "fs_tools")
+
+
+def test_engine_defaults_to_local_file_store():
+    engine = Engine(matcher=_FakeMatcher(), llm=StubLLM([]))
+    assert isinstance(engine.fs, LocalFileStore)
+    assert engine.web is None
+    # Two engines must not share a mutable default store instance.
+    assert engine.fs is not Engine(matcher=_FakeMatcher(), llm=StubLLM([])).fs
+
+
+def test_matching_agent_constructs_without_fs():
+    agent = MatchingAgent(_FakeMatcher(), StubLLM([]), thread_id="fs-default")
+    assert agent is not None

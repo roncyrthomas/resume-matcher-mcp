@@ -118,6 +118,34 @@ def clamp01(value: object) -> float:
 # --- Agent Chat tab (Milestone 3) --------------------------------------------------
 
 
+def get_agent_file_store():
+    """Build the agent's file store once per session: MCP first, local fallback."""
+    if "agent_fs" not in st.session_state:
+        from mcp_fs_client import DEFAULT_MCP_URL, LocalFileStore, McpFileStore
+
+        url = os.environ.get("MCP_FS_URL", DEFAULT_MCP_URL)
+        try:
+            st.session_state["agent_fs"] = McpFileStore(url, timeout=3.0)
+            st.session_state["agent_fs_label"] = f"MCP filesystem server · {url}"
+            st.session_state["agent_fs_fallback"] = False
+        except ConnectionError:
+            st.session_state["agent_fs"] = LocalFileStore()
+            st.session_state["agent_fs_label"] = "local filesystem tools"
+            st.session_state["agent_fs_fallback"] = True
+    return st.session_state["agent_fs"]
+
+
+def get_agent_web_search():
+    """Lazily build the DuckDuckGo MCP search facade when the toggle is on."""
+    if not st.session_state.get("agent_web_enabled"):
+        return None
+    if "agent_web" not in st.session_state:
+        from mcp_fs_client import McpWebSearch
+
+        st.session_state["agent_web"] = McpWebSearch()
+    return st.session_state["agent_web"]
+
+
 # Which graph nodes ran for each turn — shown as a trace so the LangGraph flow
 # is visible, not just the chat text.
 AGENT_TRACE = {
@@ -189,7 +217,9 @@ def _agent_turn(text: str, k: int = 10) -> None:
                          "ended": False})
             return
         thread = f"streamlit-{st.session_state.get('agent_thread_n', 0)}"
-        st.session_state["agent"] = MatchingAgent(JobMatcher(), llm, thread_id=thread)
+        st.session_state["agent"] = MatchingAgent(
+            JobMatcher(), llm, thread_id=thread,
+            fs=get_agent_file_store(), web=get_agent_web_search())
         state = st.session_state["agent"].start(text, k=k)
         trace = AGENT_TRACE["start"]
     else:
@@ -334,6 +364,19 @@ with st.sidebar:
         help="Semantic share vs BM25 in hybrid modes; ignored in semantic-only.",
     )
     apply_filters = st.checkbox("Apply must-have filters", value=True)
+
+    st.divider()
+    st.header("Agent backends")
+    get_agent_file_store()
+    if st.session_state.get("agent_fs_fallback"):
+        st.caption("⚠️ MCP server unreachable — using local filesystem tools")
+    else:
+        st.caption(f"File store: {st.session_state.get('agent_fs_label', '')}")
+    st.checkbox(
+        "Use web search (DuckDuckGo MCP)", key="agent_web_enabled",
+        help="Adds market/skill web context to deep screens (needs the "
+             "duckduckgo-mcp-server package). Applies to new chats.",
+    )
 
     st.divider()
     st.header("Index")

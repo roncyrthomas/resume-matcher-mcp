@@ -7,7 +7,7 @@ ranks: deterministic nodes own `shortlist` ordering; LLM nodes add prose only.
 from __future__ import annotations
 
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Annotated, Callable, Dict, List, Optional
 
 from typing_extensions import TypedDict
@@ -17,7 +17,7 @@ from langgraph.graph.message import add_messages
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.types import Command, interrupt, Send
 
-import fs_tools
+from mcp_fs_client import FileStore, LocalFileStore
 from agent_llm import LLMClient, classify_turn, narrate
 from agent_llm import _history_text as _history_text
 from agent_tools import compare_candidates, generate_interview_questions
@@ -62,10 +62,12 @@ _SUMMARY_SYSTEM = (
 
 @dataclass
 class Engine:
-    """Carries the deterministic matcher and the injectable LLM into nodes."""
+    """Carries the matcher, LLM, file store, and optional web search into nodes."""
 
     matcher: JobMatcher
     llm: LLMClient
+    fs: FileStore = field(default_factory=LocalFileStore)
+    web: object | None = None  # McpWebSearch-shaped: .search(query, max_results)
 
 
 # ---------------------------------------------------------------------------
@@ -389,7 +391,7 @@ def make_nodes(engine: Engine) -> Dict[str, Callable[[dict], dict]]:
 
     def deep_analyze(payload: dict) -> dict:
         rec = payload["_cand"]
-        read = fs_tools.read_file(rec["resume_path"])
+        read = engine.fs.read_file(rec["resume_path"])
         text = str(read.get("content", ""))[:6000] if read.get("success") else ""
         lt = time.localtime()
         today = f"{lt.tm_year}-{lt.tm_mon:02d}"
@@ -397,6 +399,16 @@ def make_nodes(engine: Engine) -> Dict[str, Callable[[dict], dict]]:
                   f"PAST — never describe a past date as 'in the future'.\n"
                   f"Role: {payload['_title']}\nCandidate: {rec['name']} "
                   f"(prior score {rec['score']}/100)\nResume:\n{text}")
+        if engine.web is not None:
+            try:
+                market = engine.web.search(
+                    f"{payload['_title']} required skills market summary",
+                    max_results=3)
+            except Exception:  # noqa: BLE001 - web context is best-effort only
+                market = ""
+            if market:
+                prompt += ("\nWeb context (market/skill background, cite nothing "
+                           f"from it as candidate fact):\n{market[:1500]}")
         analysis = narrate(engine.llm, _SCREEN_SYSTEM, prompt)
         return {"screening": {"analyses": [{
             "name": rec["name"], "score": rec["score"],
@@ -525,8 +537,10 @@ class MatchingAgent:
     """One compiled graph bound to a stable conversation thread."""
 
     def __init__(self, matcher: JobMatcher, llm: LLMClient,
-                 thread_id: str = "default") -> None:
-        self._graph = build_agent(Engine(matcher=matcher, llm=llm))
+                 thread_id: str = "default",
+                 fs: Optional[FileStore] = None, web: object | None = None) -> None:
+        self._graph = build_agent(Engine(
+            matcher=matcher, llm=llm, fs=fs or LocalFileStore(), web=web))
         self._cfg = {"configurable": {"thread_id": thread_id}}
 
     def start(self, jd_text: str, k: int = 10) -> dict:
@@ -559,8 +573,9 @@ def anonymize_jd_or_resume(text: str) -> str:
     return body or text
 
 
-def write_decision_log(state: dict, path: str) -> dict:
-    """Persist an auditable JSON record of one matching run."""
+def write_decision_log(state: dict, path: str,
+                       fs: Optional[FileStore] = None) -> dict:
+    """Persist an auditable JSON record of one matching run via *fs*."""
     import json
     record = {
         "title": (state.get("requirements") or {}).get("title", ""),
@@ -571,4 +586,4 @@ def write_decision_log(state: dict, path: str) -> dict:
             for r in state.get("shortlist", [])
         ],
     }
-    return fs_tools.write_file(path, json.dumps(record, indent=2))
+    return (fs or LocalFileStore()).write_file(path, json.dumps(record, indent=2))
