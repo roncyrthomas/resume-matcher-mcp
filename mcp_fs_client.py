@@ -447,6 +447,74 @@ class McpFileStore:
             },
         )
 
+    # -- discovery (MCP dashboard) ---------------------------------------------
+
+    def list_tools(self) -> List[Dict[str, Any]]:
+        """Return the server's tools as ``[{name, description, input_schema}]``.
+
+        Returns ``[]`` on any failure — the dashboard renders an empty
+        explorer instead of crashing.
+        """
+        try:
+            session = self._session_thread.session
+            result = self._session_thread.submit(
+                session.list_tools(), self._timeout
+            )
+            return [
+                {
+                    "name": tool.name,
+                    "description": tool.description or "",
+                    "input_schema": tool.inputSchema or {},
+                }
+                for tool in result.tools
+            ]
+        except Exception:  # noqa: BLE001 - structured degradation for the UI
+            return []
+
+    def list_resources(self) -> List[Dict[str, Any]]:
+        """Return the server's resources as ``[{uri, name, description}]``.
+
+        Returns ``[]`` on any failure.
+        """
+        try:
+            session = self._session_thread.session
+            result = self._session_thread.submit(
+                session.list_resources(), self._timeout
+            )
+            return [
+                {
+                    "uri": str(res.uri),
+                    "name": res.name or "",
+                    "description": res.description or "",
+                }
+                for res in result.resources
+            ]
+        except Exception:  # noqa: BLE001 - structured degradation for the UI
+            return []
+
+    def read_resource(self, uri: str) -> Dict[str, Any]:
+        """Read one resource by URI via ``resources/read``; never raises."""
+        from pydantic import AnyUrl
+
+        try:
+            session = self._session_thread.session
+            result = self._session_thread.submit(
+                session.read_resource(AnyUrl(uri)), self._timeout
+            )
+            texts = [
+                block.text
+                for block in result.contents
+                if getattr(block, "text", None) is not None
+            ]
+            if not texts:
+                return {
+                    "success": False,
+                    "error": f"resource {uri} returned no text content",
+                }
+            return {"success": True, "uri": uri, "content": "\n".join(texts)}
+        except Exception as exc:  # noqa: BLE001 - structured degradation
+            return {"success": False, "error": f"could not read {uri}: {exc}"}
+
 
 # --- McpWebSearch --------------------------------------------------------------------
 

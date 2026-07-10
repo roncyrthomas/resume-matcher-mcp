@@ -421,3 +421,43 @@ def test_parse_is_error_returns_error_dict():
     parsed = mcp_fs_client._parse_tool_result(result)
     assert parsed["success"] is False
     assert "tool exploded" in parsed["error"]
+
+
+# --- discovery methods (M4 UI dashboard) --------------------------------------
+
+
+def _norm(uri: str) -> str:
+    """AnyUrl may normalize with a trailing slash; compare without it."""
+    return uri.rstrip("/")
+
+
+def test_mcp_list_tools_returns_six_with_schemas(store):
+    tools = store.list_tools()
+    names = {t["name"] for t in tools}
+    assert names == {
+        "read_file", "write_file", "list_files",
+        "search_in_file", "watch_directory", "batch_process",
+    }
+    for tool in tools:
+        assert isinstance(tool["description"], str)
+        assert isinstance(tool["input_schema"], dict)
+        assert tool["input_schema"].get("type") == "object"
+
+
+def test_mcp_list_resources_includes_index_and_files(store):
+    uris = {_norm(r["uri"]) for r in store.list_resources()}
+    assert "resume://index" in uris
+    assert "resume://alice.txt" in uris
+    assert "resume://bob.txt" in uris
+
+
+def test_mcp_read_resource_round_trips(store):
+    result = store.read_resource("resume://alice.txt")
+    assert result["success"] is True
+    assert "Alice" in result["content"]
+
+
+def test_mcp_read_resource_bad_uri_is_structured_error(store):
+    result = store.read_resource("resume://does_not_exist.txt")
+    assert result["success"] is False
+    assert result["error"]
