@@ -81,9 +81,13 @@ def _tool_form(store: Any, name: str) -> None:
     """Minimal invoke form for one tool; result rendered as raw JSON."""
     result: Any = None
     if name == "read_file":
-        path = st.text_input("filepath", "resumes/", key="pg_read_path")
-        if st.button("Call read_file", key="pg_read_go"):
-            result = store.read_file(path)
+        path = st.text_input(
+            "filepath", key="pg_read_path",
+            placeholder="resumes/<name>.txt — a file, not a directory",
+        )
+        if st.button("Call read_file", key="pg_read_go",
+                     disabled=not (path or "").strip()):
+            result = store.read_file(path.strip())
     elif name == "write_file":
         path = st.text_input("filepath", "results/playground.txt", key="pg_write_path")
         content = st.text_area("content", "hello from the MCP dashboard",
@@ -95,10 +99,14 @@ def _tool_form(store: Any, name: str) -> None:
         if st.button("Call list_files", key="pg_list_go"):
             result = store.list_files(directory)
     elif name == "search_in_file":
-        path = st.text_input("filepath", "resumes/", key="pg_search_path")
+        path = st.text_input(
+            "filepath", key="pg_search_path",
+            placeholder="resumes/<name>.txt — a file, not a directory",
+        )
         keyword = st.text_input("keyword", "python", key="pg_search_kw")
-        if st.button("Call search_in_file", key="pg_search_go"):
-            result = store.search_in_file(path, keyword)
+        if st.button("Call search_in_file", key="pg_search_go",
+                     disabled=not (path or "").strip()):
+            result = store.search_in_file(path.strip(), keyword)
     elif name == "watch_directory":
         directory = st.text_input("directory", "resumes", key="pg_watch_dir")
         watch_id = st.session_state.get("pg_watch_id")
