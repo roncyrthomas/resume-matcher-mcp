@@ -165,7 +165,9 @@ copy .env.example .env   # add ANTHROPIC_API_KEY for live LLM runs
 .venv\Scripts\python agent_cli.py "senior python backend engineer" --require-mcp
 # optional bonus: add --web-search (DuckDuckGo MCP, no API key)
 
-# Streamlit UI (connects to MCP automatically; web search is a sidebar toggle)
+# Streamlit UI — opens on the MCP Dashboard: live server status, tool
+# playground, resume:// resources browser, and a JSON-RPC traffic log fed by
+# every agent/playground call. Web search is a sidebar toggle.
 .venv\Scripts\python -m streamlit run app.py
 ```
 
