@@ -1,24 +1,27 @@
-"""Streamlit UI for the resume RAG + job matcher.
+"""Streamlit UI for the MCP-backed resume matcher (Milestone 4).
 
 Run from the project root:
 
     streamlit run app.py
 
-Everything heavy lives in the backend modules (resume_rag / job_matcher /
-reranker / matching_agent); this app only collects inputs and renders results.
-Two tabs: the one-shot **Matcher** and the conversational **Agent Chat**
-(LangGraph agent, Milestone 3).
+The app opens on the **MCP Dashboard** — live server status, tool discovery
+and playground, resume:// resources, and a JSON-RPC traffic log fed by every
+FileStore call (agent and playground alike). **Agent Chat** hosts the
+LangGraph HITL agent whose file I/O flows through the MCP client facade;
+the one-shot M2 **Matcher** remains as the baseline retrieval demo.
 """
 
 from __future__ import annotations
 
 import os
+from collections import deque
 from pathlib import Path
 from typing import List, Optional, Tuple
 
 import streamlit as st
 
 import fs_tools
+import ui_mcp
 from job_matcher import JobMatcher
 from resume_rag import ResumeRAG
 
@@ -139,14 +142,20 @@ def get_agent_file_store():
 
     if "agent_fs" not in st.session_state:
         from mcp_fs_client import DEFAULT_MCP_URL, LocalFileStore, McpFileStore
+        from mcp_traffic import RecordingFileStore
 
+        traffic = st.session_state.setdefault("mcp_traffic", deque(maxlen=200))
         url = os.environ.get("MCP_FS_URL", DEFAULT_MCP_URL)
         try:
-            st.session_state["agent_fs"] = McpFileStore(url, timeout=3.0)
+            st.session_state["agent_fs"] = RecordingFileStore(
+                McpFileStore(url, timeout=3.0), traffic
+            )
             st.session_state["agent_fs_label"] = f"MCP filesystem server · {url}"
             st.session_state["agent_fs_fallback"] = False
         except ConnectionError:
-            st.session_state["agent_fs"] = LocalFileStore()
+            st.session_state["agent_fs"] = RecordingFileStore(
+                LocalFileStore(), traffic
+            )
             st.session_state["agent_fs_label"] = "local filesystem tools"
             st.session_state["agent_fs_fallback"] = True
     return st.session_state["agent_fs"]
@@ -356,39 +365,62 @@ def render_agent_tab() -> None:
         st.rerun()
 
 
+# --- MCP Dashboard tab (Milestone 4) ------------------------------------------------
+
+
+def render_mcp_dashboard() -> None:
+    """MCP status, tool playground, resources, and live traffic log."""
+    from mcp_fs_client import DEFAULT_MCP_URL
+
+    store = get_agent_file_store()
+    is_fallback = bool(st.session_state.get("agent_fs_fallback"))
+    mcp_url = os.environ.get("MCP_FS_URL", DEFAULT_MCP_URL)
+
+    def reconnect() -> None:
+        cached = st.session_state.pop("agent_fs", None)
+        close = getattr(cached, "close", None)
+        if close is not None:
+            close()
+        st.session_state.pop("agent_fs_fallback", None)
+        st.session_state.pop("agent_fs_label", None)
+
+    ui_mcp.render_status(
+        st.session_state.get("agent_fs_label", ""), is_fallback, mcp_url, reconnect
+    )
+    st.divider()
+    left, right = st.columns([3, 2])
+    with left:
+        ui_mcp.render_tool_explorer(store)
+    with right:
+        ui_mcp.render_resources(store, is_fallback)
+    st.divider()
+    ui_mcp.render_traffic_log(
+        st.session_state.setdefault("mcp_traffic", deque(maxlen=200))
+    )
+
+
 # --- page scaffold -----------------------------------------------------------------
 
-st.set_page_config(page_title="Resume Matcher", page_icon="🎯", layout="wide")
-st.title("🎯 Resume Matcher")
+st.set_page_config(page_title="Resume Matcher × MCP", page_icon="🔌", layout="wide")
+st.title("🔌 Resume Matcher × MCP")
 st.caption(
-    "fs_tools loaders → section-aware chunks → MiniLM embeddings → ChromaDB → "
-    "hybrid retrieval (semantic + BM25, optional cross-encoder rerank) → "
-    "0-100 scores with must-have filtering."
+    "LangGraph HITL agent whose file I/O crosses a real protocol boundary: "
+    "a FastMCP filesystem server speaking **JSON-RPC 2.0 over Streamable HTTP** "
+    "(6 tools + `resume://` resources), plus an optional DuckDuckGo MCP "
+    "sidecar over stdio."
 )
 
 # --- sidebar: corpus, matching knobs, indexing -------------------------------------
 
 with st.sidebar:
-    st.header("Corpus")
-    corpus_label = st.radio("Resume corpus", list(CORPORA), index=0)
-    resumes_dir, collection = CORPORA[corpus_label]
-
-    st.header("Matching")
-    k = st.slider("Top-K candidates", min_value=1, max_value=20, value=10)
-    mode = st.radio("Retrieval mode", MODES, index=1)
-    semantic_weight = st.slider(
-        "Semantic weight", min_value=0.0, max_value=1.0, value=0.65, step=0.05,
-        help="Semantic share vs BM25 in hybrid modes; ignored in semantic-only.",
-    )
-    apply_filters = st.checkbox("Apply must-have filters", value=True)
-
-    st.divider()
-    st.header("Agent backends")
+    st.header("🔌 MCP connection")
     get_agent_file_store()
     if st.session_state.get("agent_fs_fallback"):
-        st.caption("⚠️ MCP server unreachable — using local filesystem tools")
+        st.error("server unreachable — local fallback")
+        st.caption("start: `python filesystem_mcp_server.py`")
     else:
-        st.caption(f"File store: {st.session_state.get('agent_fs_label', '')}")
+        st.success("connected")
+        st.caption(st.session_state.get("agent_fs_label", ""))
     st.checkbox(
         "Use web search (DuckDuckGo MCP)", key="agent_web_enabled",
         help="Adds market/skill web context to deep screens (needs the "
@@ -396,44 +428,63 @@ with st.sidebar:
     )
 
     st.divider()
-    st.header("Index")
-    use_llm = st.checkbox(
-        "Use Claude for tricky resumes (auto)", value=False,
-        help="During indexing, low-confidence resumes are re-extracted via the "
-             "Anthropic API (cached). Needs ANTHROPIC_API_KEY.",
-    )
-    if st.button("Rebuild index"):
-        os.environ["RESUME_RAG_LLM"] = "auto" if use_llm else "off"
-        rag = get_rag(resumes_dir, collection)
-        with st.spinner(f"Re-indexing {resumes_dir}/ ..."):
-            stats = rag.build_index(rebuild=True)
-        st.success(
-            f"{stats.files_indexed} files → {stats.chunks_indexed} chunks "
-            f"(LLM-assisted: {stats.llm_assisted})"
-        )
-        st.rerun()
+    with st.expander("🎯 M2 Matcher settings"):
+        st.subheader("Corpus")
+        corpus_label = st.radio("Resume corpus", list(CORPORA), index=0)
+        resumes_dir, collection = CORPORA[corpus_label]
 
-    st.subheader("Add a resume")
-    resume_upload = st.file_uploader(
-        "Drop a resume into the selected corpus", type=["txt", "pdf", "docx"],
-        key="resume_upload",
-    )
-    if resume_upload is not None and st.button("Index it"):
-        ok, info = save_upload(resume_upload, resumes_dir)
-        if not ok:
-            st.error(info)
-        else:
+        st.subheader("Matching")
+        k = st.slider("Top-K candidates", min_value=1, max_value=20, value=10)
+        mode = st.radio("Retrieval mode", MODES, index=1)
+        semantic_weight = st.slider(
+            "Semantic weight", min_value=0.0, max_value=1.0, value=0.65, step=0.05,
+            help="Semantic share vs BM25 in hybrid modes; ignored in semantic-only.",
+        )
+        apply_filters = st.checkbox("Apply must-have filters", value=True)
+
+        st.subheader("Index")
+        use_llm = st.checkbox(
+            "Use Claude for tricky resumes (auto)", value=False,
+            help="During indexing, low-confidence resumes are re-extracted via the "
+                 "Anthropic API (cached). Needs ANTHROPIC_API_KEY.",
+        )
+        if st.button("Rebuild index"):
             os.environ["RESUME_RAG_LLM"] = "auto" if use_llm else "off"
             rag = get_rag(resumes_dir, collection)
-            before = rag.count()
-            with st.spinner("Indexing new resume..."):
-                rag.build_index(rebuild=False)
-            st.success(f"Indexed {Path(info).name} (+{rag.count() - before} chunks)")
+            with st.spinner(f"Re-indexing {resumes_dir}/ ..."):
+                stats = rag.build_index(rebuild=True)
+            st.success(
+                f"{stats.files_indexed} files → {stats.chunks_indexed} chunks "
+                f"(LLM-assisted: {stats.llm_assisted})"
+            )
             st.rerun()
 
-# --- tabs: one-shot matcher + conversational agent ---------------------------------
+        st.subheader("Add a resume")
+        resume_upload = st.file_uploader(
+            "Drop a resume into the selected corpus", type=["txt", "pdf", "docx"],
+            key="resume_upload",
+        )
+        if resume_upload is not None and st.button("Index it"):
+            ok, info = save_upload(resume_upload, resumes_dir)
+            if not ok:
+                st.error(info)
+            else:
+                os.environ["RESUME_RAG_LLM"] = "auto" if use_llm else "off"
+                rag = get_rag(resumes_dir, collection)
+                before = rag.count()
+                with st.spinner("Indexing new resume..."):
+                    rag.build_index(rebuild=False)
+                st.success(f"Indexed {Path(info).name} (+{rag.count() - before} chunks)")
+                st.rerun()
 
-tab_match, tab_agent = st.tabs(["Matcher", "Agent Chat"])
+# --- tabs: MCP dashboard first, then agent, then the M2 matcher --------------------
+
+tab_mcp, tab_agent, tab_match = st.tabs(
+    ["🔌 MCP Dashboard", "🤖 Agent Chat", "🎯 Matcher (M2)"]
+)
+
+with tab_mcp:
+    render_mcp_dashboard()
 
 with tab_agent:
     render_agent_tab()
